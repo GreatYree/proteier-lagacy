@@ -1,0 +1,86 @@
+# PROTEIER Harness — pre-commit (Karpathy harness engineering)
+# Install: pip install pre-commit && pre-commit install
+# Manual:  pre-commit run --all-files
+
+default_language_version:
+  python: python3
+
+repos:
+  # --- Python (FastAPI backend) ---
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.2
+    hooks:
+      - id: ruff
+        name: Ruff lint (backend)
+        files: ^backend/
+        args: [--config=backend/pyproject.toml]
+      - id: ruff-format
+        name: Ruff format (backend)
+        files: ^backend/
+
+  - repo: local
+    hooks:
+      - id: harness-validator-imports
+        name: Harness — Spoke import topology
+        entry: python scripts/validate_harness.py --imports-only
+        language: system
+        pass_filenames: false
+        files: ^backend/apps/.*\.py$
+
+      - id: import-linter
+        name: Harness — import-linter (star topology)
+        entry: python scripts/run_import_linter.py
+        language: system
+        pass_filenames: false
+        files: ^backend/apps/.*\.py$
+
+  # --- Markdown ontology (vault, docs, _docs) ---
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.17.2
+    hooks:
+      - id: markdownlint-cli2
+        name: Markdownlint (ontology nodes)
+        files: \.md$
+
+  - repo: local
+    hooks:
+      - id: harness-validator-md
+        name: Harness — MD frontmatter / WikiLink topology
+        entry: python scripts/validate_harness.py --md-only
+        language: system
+        pass_filenames: false
+        files: \.md$
+
+  # --- Next.js (frontend) ---
+  - repo: local
+    hooks:
+      - id: frontend-eslint
+        name: ESLint (frontend)
+        entry: bash -c "cd frontend && pnpm exec eslint . --max-warnings 0"
+        language: system
+        pass_filenames: false
+        files: ^frontend/.*\.(ts|tsx|mjs)$
+
+      - id: frontend-prettier
+        name: Prettier check (frontend)
+        entry: bash -c "cd frontend && pnpm exec prettier --check ."
+        language: system
+        pass_filenames: false
+        files: ^frontend/
+
+  # --- Flutter (optional subtree) ---
+  - repo: local
+    hooks:
+      - id: flutter-analyze
+        name: Flutter analyze
+        entry: bash -c "cd flutter && dart analyze"
+        language: system
+        pass_filenames: false
+        files: ^flutter/.*\.dart$
+
+      - id: flutter-format
+        name: Flutter format check
+        entry: bash -c "cd flutter && dart format --set-exit-if-changed ."
+        language: system
+        pass_filenames: false
+        files: ^flutter/.*\.dart$

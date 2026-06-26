@@ -1,35 +1,74 @@
-# Harness engineering (Cursor)
+# 코딩 규칙 (에이전트 진입점)
 
-LLM은 그 자체보다 **주변 하네스**(맥락, 도구, 검증 루프)가 품질을 결정한다. 이 저장소에서 에이전트는 하네스를 **얇고 측정 가능하게** 유지한다.
+LLM은 그 자체보다 **주변 하네스**(맥락, 도구, 검증 루프)가 품질을 결정한다. 이 저장소(`cloud.proteier`)에서 에이전트는 하네스를 **얇고 측정 가능하게** 유지한다.
+
+Cursor 에이전트는 **`.cursorrules`** (본 문서와 동일 inode)를 진입점으로 규칙을 인지한다.  
+구현·리팩터·버그 수정 전에 이 페이지를 읽고, 아래 링크된 문서를 **작업 영역에 맞게** 따른다.
+
+## Obsidian 그래프
+
+- [[backend-cursorrules]]
+- [[frontend-cursorrules]]
+- [[vault/cloud.proteier/project-hub]]
+
+> **Backend 체인:** [[root-cursorrules]] → [[backend-cursorrules]] → 앱 `*-cursorrules` → `_docs` (앱 간 링크 없음)
+
+---
+
+## 프로젝트 한 줄
+
+**PROTEIER** — Research Planning · Computational Design · Integrated Data Analysis(Wet-Dry) 파이프라인 UI와 FastAPI 백엔드를 한 모노레포에서 운영한다.
+
+| 층 | 경로 | 실행 |
+|----|------|------|
+| Frontend | `frontend/` | Next.js 15 (`:3000`) |
+| Backend | `backend/` | FastAPI `main.py` (`:8000`) |
+| 인프라 | `docker-compose.yaml` | backend, frontend, redis, mmseqs-worker, ollama |
+| 지식 허브 | `vault/` | Obsidian 메모 (코드 규칙 **미러** — 편집 원본은 코드 트리) |
+
+---
+
+## 읽는 순서
+
+| 순서 | 문서 | 용도 |
+|------|------|------|
+| 1 | **본 문서** (`root-cursorrules.md` / `.cursorrules`) | 하네스 계약·영역별 분기 |
+| 2 | [`CLAUDE.md`](CLAUDE.md) | 구현 전 사고, 단순성, 수술적 diff, 완료 조건 |
+| 3 | [`AGENTS.md`](AGENTS.md) | Cursor 에이전트 하네스 (필독) |
+| 4 | [`.cursor/rules/`](.cursor/rules/) | 파일 패턴별 자동 규칙 (`*.mdc`) |
+| 5 | [`CURSOR.md`](CURSOR.md) | 재사용 프롬프트·Cursor 실무 |
+
+**충돌 시:** 검증·범위가 더 엄격한 쪽을 따른다.
+
+---
+
+## 영역별 규칙
+
+| 영역 | 경로 | 규칙 |
+|------|------|------|
+| Frontend | `frontend/**` | [[frontend-cursorrules]] · [[frontend/\_claude/react_rules]] |
+| Backend (공통) | `backend/**` | [[backend-cursorrules]] |
+| Titanic (헥사) | `backend/apps/titanic/**` | `titanic-cursorrules.md` |
+| Project Design | `backend/apps/project_design/**` | `project-design-cursorrules.md` |
+| Protein Design | `backend/apps/protein_design/**` | `protein-design-cursorrules.md` |
+| MSA Generation | `backend/apps/msa_generation/**` | `msa-generation-cursorrules.md` |
+| Evolution Analysis | `backend/apps/evolution_analysis/**` | `evolution-analysis-cursorrules.md` |
+| Secom | `backend/apps/secom/**` | 인증·사용자·관리자 |
+| Vault (Obsidian) | `vault/**` | [[vault/cloud.proteier/project-hub]] |
+
+형제 앱은 `backend/apps/<app>/_docs/*-cursorrules.md` + `.cursorrules`(동일 내용) 패턴으로 추가한다.
+
+---
 
 ## 코딩 규칙 인지 (필수)
 
-**코드를 작성·수정·리뷰하기 전에** 아래 경로를 따른다.
+1. **본 문서** — 진입점·목차
+2. [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md), [`.cursor/rules/`](.cursor/rules/)
+3. 작업 경로에 맞는 영역 `*-cursorrules.md`를 **추가로** 따른다
 
-1. **[`docs/coding-rules.md`](docs/coding-rules.md)** — 코딩 규칙 **진입점·목차** (영역별로 어떤 문서·`.mdc`를 읽을지 분기)
-2. 그 문서가 연결한 항목만 읽는다 (전부 암기하지 않음):
-   - 행동·태도: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md)
-   - 파일 패턴 규칙: [`.cursor/rules/`](.cursor/rules/) (`globs`에 맞는 `.mdc`)
-   - 도메인 설계: [`docs/`](docs/) 내 해당 `.md` (예: Arcana)
+---
 
-동일한 규칙을 `.cursorrules`에 길게 복사하지 않는다. **수정은 `docs/coding-rules.md` 또는 연결된 한 파일**에서 한다.
+## 관련 문서
 
-## 원칙
-
-- **측정 가능한 완료 조건:** “됐다”는 감이 아니라 테스트·린트·스크립트·재현 절차로 말한다. 새 동작은 가능하면 **회귀 테스트**나 최소 검증 단계에 묶는다.
-- **맥락을 먼저:** 구현 전에 관련 파일·호출 경로·기존 패턴을 읽는다. 하네스의 핵심은 모델에 **올바른 컨텍스트**를 주는 것이다.
-- **얇은 하네스:** 에이전트 래퍼·추상화·설정 폭발을 피한다. 한 가지 일을 하게 만드는 **최소** 스크립트·훅·규칙만 둔다.
-- **결정적·재현:** 평가·샘플링이 들어가면 시드·버전·입출력 로그를 남길 수 있게 설계한다(“한 번 잘 됐다”에 의존하지 않는다).
-- **회귀가 우선:** 프롬프트·규칙·도구를 바꿀 때는 **무엇이 깨지면 실패인지**를 먼저 정한다.
-
-## 이 저장소와의 관계
-
-- 코딩 스타일·diff·질문 우선은 **`docs/coding-rules.md` → `CLAUDE.md`** 경로를 따른다. 충돌 시 **더 엄격한 검증 요구**를 따른다.
-- 하네스 관련 작업(테스트 하네스, eval 스크립트, 에이전트 훅, CI 게이트)은 **사용자가 시킨 범위** 안에서만 확장한다. 범위 밖 자동화는 제안만 하고 넣지 않는다.
-
-## 피할 것
-
-- `docs/coding-rules.md`를 읽지 않고 관례를 추측해 구현하기.
-- “느낌상 괜찮음”만으로 머지 수준 변경을 마무리하기.
-- 검증 없이 프롬프트·규칙만 늘리기.
-- 동일한 정보를 규칙·문서·코드에 **세 번** 중복해 하네스를 비대하게 만들기.
+- [README.md](README.md)
+- [[vault/cloud.proteier/project-hub]]

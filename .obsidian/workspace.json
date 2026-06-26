@@ -1,0 +1,228 @@
+{
+  "main": {
+    "id": "f97e20f8098dc17b",
+    "type": "split",
+    "children": [
+      {
+        "id": "2eb666a0fca46458",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "94dee12650a0ad67",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "그래프 뷰"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "d00c90508031baa4",
+    "type": "split",
+    "children": [
+      {
+        "id": "9d92793ee5c7cd3a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0989a85e037aacf6",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "파일 탐색기"
+            }
+          },
+          {
+            "id": "eb5c8f6c60308af2",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "검색"
+            }
+          },
+          {
+            "id": "9067c59aaf8fc4e5",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "북마크"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "01c5e6c25dd253fd",
+    "type": "split",
+    "children": [
+      {
+        "id": "4b67e5401666701a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0b06af2c8098b876",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "백링크"
+            }
+          },
+          {
+            "id": "29f954d7f11352de",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "나가는 링크"
+            }
+          },
+          {
+            "id": "940561135f57ecc6",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "태그"
+            }
+          },
+          {
+            "id": "8a797011c7932109",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "모든 속성"
+            }
+          },
+          {
+            "id": "bb1e274a0427edd6",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "개요"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:빠른 전환기 열기": false,
+      "graph:그래프 뷰 열기": false,
+      "canvas:새 캔버스 만들기": false,
+      "daily-notes:오늘의 일일 노트 열기": false,
+      "templates:템플릿 삽입": false,
+      "command-palette:명령어 팔레트 열기": false,
+      "bases:새 베이스 생성하기": false
+    }
+  },
+  "active": "94dee12650a0ad67",
+  "lastOpenFiles": [
+    "backend/apps/evolution_analysis/app/ml/__pycache__/conservation_entropy_csv.cpython-313.pyc",
+    "backend/apps/evolution_analysis/app/ml/__pycache__/a3m_sequence.cpython-313.pyc",
+    "backend/apps/evolution_analysis/app/ml/design_site_selection.py",
+    "backend/apps/evolution_analysis/app/ml/a3m_sequence.py",
+    "backend/apps/evolution_analysis/domain/value_objects/position_conservation_vo.py",
+    "backend/apps/evolution_analysis/app/dtos/__pycache__/conservation_entropy_dto.cpython-313.pyc",
+    "backend/apps/evolution_analysis/adapter/outbound/repositories/__pycache__/conservation_entropy_artifact_repository.cpython-313.pyc",
+    "backend/apps/evolution_analysis/tests/__pycache__/test_conservation_entropy.cpython-313-pytest-8.4.2.pyc",
+    "backend/apps/evolution_analysis/tests/test_conservation_entropy.py",
+    "backend/apps/evolution_analysis/dependencies/conservation_entropy_provider.py",
+    "backend/apps/evolution_analysis/adapter/inbound/api/routers/conservation_entropy_router.py",
+    "backend/apps/evolution_analysis/data/jobs/ubiquitin-gemme-pipeline-339318d36a-colabfold-filtered-gemme/input_normPred_evolCombi.jpg",
+    "backend/apps/evolution_analysis/data/jobs/ubiquitin-gemme-pipeline-339318d36a-colabfold-filtered-gemme/input_normPred_evolInd.jpg",
+    "backend/apps/evolution_analysis/data/jobs/ubiquitin-gemme-pipeline-339318d36a-colabfold-filtered-gemme/input_normPred_evolEpi.jpg",
+    "backend/apps/evolution_analysis/data/jobs/proteier-gemme-pipeline-dc3ae64958-gemme/input_normPred_evolInd.jpg",
+    "backend/apps/evolution_analysis/data/jobs/ubiquitin-gemme-pipeline-339318d36a-colabfold-gemme/input_normPred_evolCombi.jpg",
+    "backend/apps/evolution_analysis/data/jobs/ubiquitin-gemme-pipeline-339318d36a-colabfold-gemme/input_normPred_evolInd.jpg",
+    "backend/apps/evolution_analysis/data/jobs/ubiquitin-gemme-pipeline-339318d36a-colabfold-gemme/input_normPred_evolEpi.jpg",
+    "backend/apps/evolution_analysis/data/jobs/proteier-gemme-pipeline-dc3ae64958-gemme/input_normPred_evolCombi.jpg",
+    "backend/apps/evolution_analysis/data/jobs/proteier-gemme-pipeline-dc3ae64958-gemme/input_normPred_evolEpi.jpg",
+    "backend/apps/evolution_analysis/data/jobs/ubiquitin-gemme-pipeline-491497955e-gemme/input_normPred_evolCombi.jpg",
+    "backend/apps/evolution_analysis/_docs/evolution-analysis-cursorrules.md",
+    "backend/apps/evolution_analysis/_docs/EVOLUTION_ANALYSIS_PIPELINE.md",
+    "backend/apps/msa_generation/_docs/MSA_GENERATION_PIPELINE.md",
+    "backend/apps/msa_generation/_docs/msa-generation-cursorrules.md",
+    "backend/apps/evolution/_docs/EVOLUTION_PIPELINE.md",
+    "backend/apps/evolution/_docs/evolution-cursorrules.md",
+    "backend/apps/evolution/_docs/MSAS_PIPELINE.md",
+    "backend/apps/evolution/_docs/msas-cursorrules.md",
+    "backend/apps/msas/_docs/MSAS_PIPELINE.md",
+    "backend/apps/msas/_docs/msas-cursorrules.md",
+    "backend/apps/msas/_docs/DESIGN_STRATEGY_PIPELINE.md",
+    "backend/apps/msas/_docs/design-strategy-cursorrules.md",
+    "backend/apps/msas/design_strategy/_docs/DESIGN_STRATEGY_PIPELINE.md",
+    "backend/apps/msas/design_strategy/_docs/design-strategy-cursorrules.md",
+    "backend/apps/protein_design/_docs/README.md",
+    "backend/apps/protein_design_extract/protein_design/_docs/README.md",
+    "backend/apps/protein_design_extract/protein_design/_docs/PROTEIER_ERD.md",
+    "backend/apps/titanic/_docs/walter-database.md",
+    "backend/apps/protein_design/_docs/protein-design-cursorrules.md",
+    "backend/apps/project_design/_docs/project-design-cursorrules.md",
+    "backend/apps/titanic/_docs/titanic-cursorrules.md",
+    "frontend/frontend-cursorrules.md",
+    "backend/backend-cursorrules.md",
+    "root-cursorrules.md",
+    "backend/apps/protein_design/_docs/protein-design-README.md"
+  ]
+}

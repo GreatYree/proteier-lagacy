@@ -1,0 +1,1 @@
+../../root-cursorrules.md

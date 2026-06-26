@@ -72,3 +72,56 @@
 ```
 
 성공 기준이 분명해야 같은 기준으로 반복할 수 있다. “작동만 하게”처럼 약한 기준은 계속 되묻게 만든다.
+
+---
+
+## 5. Harness 검증 (코드 작성 후 필수)
+
+[Karpathy 하네스](https://x.com/karpathy/status/2015883857489522876) — 린터·구조 검증을 통과한 뒤에만 완료 보고한다. **에러는 무시하지 않는다.**
+
+### Backend (FastAPI) 작업 후 — `backend/` 기준
+
+```bash
+pip install -r backend/requirements-dev.txt
+ruff check backend --config backend/pyproject.toml
+ruff format backend --check --config backend/pyproject.toml
+cd backend && PYTHONPATH=apps lint-imports
+python scripts/validate_harness.py --imports-only
+```
+
+### Frontend (Next.js) 작업 후 — `frontend/`
+
+```bash
+cd frontend && pnpm install
+pnpm lint
+pnpm format:check
+```
+
+### MD 온톨로지 (`vault/`, `*_docs/`) 작업 후
+
+```bash
+python scripts/validate_harness.py --md-only
+# markdownlint-cli2 (pre-commit 설치 시 자동)
+```
+
+### Flutter (`flutter/`) 작업 후
+
+```bash
+cd flutter && dart analyze && dart format --set-exit-if-changed .
+```
+
+### 전체 워크스페이스 (커밋 전)
+
+```bash
+pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+### 스타 토폴로지 계약
+
+- **Hub:** `backend/apps/star_topology`
+- **Spoke:** 동일 `apps/` 하위 나머지 모듈
+- **금지:** Spoke → Spoke 직접 import (`backend/pyproject.toml` import-linter, `scripts/validate_harness.py`)
+- 상세: [`backend/.cursorrules`](backend/.cursorrules) §하네스 · §스타 토폴로지
+

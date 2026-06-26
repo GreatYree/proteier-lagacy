@@ -1,0 +1,15 @@
+# Harness Engineering — Flutter analyzer (com.ragwatson / optional subtree)
+# Karpathy harness: measurable gates before merge — pair with .pre-commit-config.yaml
+
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    avoid_print: true
+    prefer_const_constructors: true
+    avoid_unnecessary_containers: true
+    use_super_parameters: true
+
+analyzer:
+  errors:
+    avoid_print: error

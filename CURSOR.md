@@ -6,8 +6,7 @@
 
 | 파일 | 역할 |
 |------|------|
-| `.cursorrules` | 에이전트에 항상 올라가는 **짧은 하네스 계약** → `docs/coding-rules.md`로 분기 |
-| `docs/coding-rules.md` | 코딩 규칙 **진입점·목차** (영역별 `.mdc` / `docs` 링크) |
+| `.cursorrules` | 에이전트 **진입점·하네스 계약** — 영역별 `.mdc` / `docs` / 하위 `.cursorrules`로 분기 |
 | `CLAUDE.md` | 코딩 **태도**: 가정·단순성·수술적 diff·완료 조건. |
 | `CURSOR.md` (이 파일) | Cursor **제품 기능**을 하네스 층으로 쓰는 실무 가이드. |
 

@@ -1,0 +1,28 @@
+# Harness — Markdown ontology (Obsidian WikiLink, frontmatter)
+# Applies to vault/, docs/, backend/apps/*/_docs/
+# Star topology: type hub|spoke, spoke_id alignment — see scripts/validate_harness.py
+
+default: true
+
+MD001: false          # heading increment — vault notes vary in depth
+MD013: false          # line length — tables & links
+MD033: false          # inline HTML — Obsidian embeds
+MD041: false          # first line heading — frontmatter docs start with ---
+
+MD034: true           # bare URLs — prefer WikiLink or markdown links
+MD042: true           # empty links
+MD045: true           # alt text for images
+MD051: true           # link fragments
+MD052: true           # reference links defined
+MD053: true           # link/image definitions
+
+# Consistent list/style (reduces noisy diffs in harness)
+MD004:
+  style: dash
+MD007:
+  indent: 2
+MD030:
+  ul_single: 1
+  ol_single: 1
+  ul_multi: 1
+  ol_multi: 1

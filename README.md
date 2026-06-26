@@ -10,11 +10,10 @@
 
 | 읽을 것 | 내용 |
 |---------|------|
-| [docs/coding-rules.md](docs/coding-rules.md) | **코딩 규칙 진입점** (`.cursorrules`가 참조) |
+| [`.cursorrules`](.cursorrules) | **코딩 규칙 진입점** — 하네스 계약·영역별 분기 |
 | [docs/Arcana_Agent_System.md](docs/Arcana_Agent_System.md) | 에이전트 역할·파이프라인·프롬프트 설계 |
 | [CLAUDE.md](CLAUDE.md) | 코딩 에이전트 태도: 가정·단순성·수술적 변경·완료 조건 |
 | [CURSOR.md](CURSOR.md) | Cursor IDE를 하네스 층으로 쓰는 방법 · [재사용 프롬프트](CURSOR.md#재사용-프롬프트-복사해서-채팅에-붙여넣기) |
-| [.cursorrules](.cursorrules) | 에이전트에 올리는 짧은 하네스 계약 |
 
 같은 규칙을 README에만 길게 복사하지 않는다. 바꿀 때는 위 파일 중 **한 곳**을 고쳐 링크로 연결한다.
 

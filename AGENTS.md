@@ -2,7 +2,7 @@
 
 [Andrej Karpathy의 관찰](https://x.com/karpathy/status/2015883857489522876)을 바탕으로 한 **하네스**다. 에이전트의 경계·검증·스코프를 고정해 침묵 가정, 과설계, 스코프 확장, 모호한 “됐다” 선언을 줄인다.
 
-**적용 범위:** 이 저장소에서 Cursor가 코드·설정·명령을 제안하거나 실행할 때(채팅, Composer, 터미널 에이전트 등). **`.cursorrules` → [`docs/coding-rules.md`](docs/coding-rules.md) → 본 파일(`AGENTS.md`) · `CLAUDE.md`** 순으로 규칙을 인지한다. 코딩 작업 전 `docs/coding-rules.md`에서 영역별 규칙을 확인한다.
+**적용 범위:** 이 저장소에서 Cursor가 코드·설정·명령을 제안하거나 실행할 때(채팅, Composer, 터미널 에이전트 등). **[`.cursorrules`](.cursorrules) → 본 파일(`AGENTS.md`) · [`CLAUDE.md`](CLAUDE.md)** 순으로 규칙을 인지한다. 코딩 작업 전 `.cursorrules`에서 영역별 규칙을 확인한다.
 
 **트레이드오프:** 속도보다 신중함. 사소한 작업은 판단으로 완화한다.
 
@@ -49,7 +49,6 @@
 
 | 파일 | 역할 |
 |------|------|
-| `docs/coding-rules.md` | 코딩 규칙 **진입점·목차** (`.cursorrules`가 가리킴). |
+| `.cursorrules` | 코딩 규칙 **진입점·목차** (하네스 계약·영역별 분기). |
 | `AGENTS.md` | Cursor 에이전트용 하네스 본문(본 파일). **필독.** |
-| `.cursorrules` | IDE 규칙; **`docs/coding-rules.md` 경유로 본 파일·`CLAUDE.md` 필독.** |
 | `CLAUDE.md` | 동일 원칙의 상세 문구·예시. |

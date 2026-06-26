@@ -1,0 +1,51 @@
+{
+  "collapse-filter": false,
+  "search": "(path:frontend/ OR path:backend/ OR file:cursorrules OR path:_docs/) -path:vault/ -file:README",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:frontend/",
+      "color": {
+        "a": 1,
+        "rgb": 16032353
+      }
+    },
+    {
+      "query": "path:backend/",
+      "color": {
+        "a": 1,
+        "rgb": 1914199
+      }
+    },
+    {
+      "query": "path:_docs/ -file:cursorrules",
+      "color": {
+        "a": 1,
+        "rgb": 3066993
+      }
+    },
+    {
+      "query": "file:cursorrules",
+      "color": {
+        "a": 1,
+        "rgb": 7473591
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": 0.9,
+  "nodeSizeMultiplier": 2.49895833333333,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0,
+  "repelStrength": 20,
+  "linkStrength": 1,
+  "linkDistance": 500,
+  "scale": 0.08317427835927367,
+  "close": false
+}

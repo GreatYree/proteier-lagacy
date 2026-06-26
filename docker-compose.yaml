@@ -1,0 +1,144 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      # 호스트에 이미 pull 된 모델(.ollama) 재사용
+      - ${USERPROFILE}/.ollama:/root/.ollama
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # 호스트 Ollama(이미 pull 된 .ollama) — Docker Ollama 컨테이너는 7.7GB 모델 OOM 가능
+      OLLAMA_HOST: http://host.docker.internal:11434
+      OLLAMA_EEVE_MODEL: bnksys/eeve:10.8b-korean-instruct-q5_k_m-v1
+      OLLAMA_NUM_GPU: "0"
+      # LigandMPNN GPU 서비스 (profile ligandmpnn 필요)
+      LIGAND_MPNN_SERVICE_URL: http://ligandmpnn:8000
+      MMSEQS_JOBS_DIR: /app/apps/msa_generation/data/jobs
+      MMSEQS_DATABASES_DIR: /app/apps/msa_generation/data/databases
+      GEMME_JOBS_DIR: /app/apps/evolution_analysis/data/jobs
+      GEMME_QUEUE: gemme:jobs
+      # Docker 내부 → n8n webhook (localhost 사용 금지)
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/trigger
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      FASTAPI_BASE_URL: http://backend:8000
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  mmseqs-worker:
+    build:
+      context: ./backend/apps/msa_generation
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      MMSEQS_QUEUE: mmseqs:jobs
+      MMSEQS_JOBS_DIR: /data/jobs
+      MMSEQS_DATABASES_DIR: /data/databases
+      MSA_FILTER_ENABLED: "1"
+      MSA_FILTER_QSC: "0.8"
+      MSA_FILTER_DIFF: "3000"
+      MSA_FILTER_MAX_SEQ_ID: "0.95"
+      MSA_FILTER_STAGE2_MIN_ENABLE: "100"
+      MSA_FILTER_STAGE3_MIN_ENABLE: "1000"
+    volumes:
+      - ./backend/apps/msa_generation/data/jobs:/data/jobs
+      - ./backend/apps/msa_generation/data/databases:/data/databases
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  gemme-worker:
+    build:
+      context: ./backend/apps/evolution_analysis/adapter/outbound/gemme_worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      GEMME_QUEUE: gemme:jobs
+      GEMME_JOBS_DIR: /data/jobs
+      GEMME_PATH: /opt/GEMME
+      GEMME_SCRIPT: gemme.py
+    volumes:
+      - ./backend/apps/evolution_analysis/data/jobs:/data/jobs
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # 브라우저(호스트)용 — n8n UI·Webhook 노드에 표시되는 URL
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_EDITOR_BASE_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"
+      # Docker 내부용 — HTTP Request 노드에서 {{ $env.BACKEND_API_URL }} (localhost 금지)
+      BACKEND_API_URL: http://backend:8000/silicon-valley/tools/trigger-automation
+      GENERIC_TIMEZONE: Asia/Seoul
+      TZ: Asia/Seoul
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # 선택 실행: docker compose --profile ligandmpnn up -d ligandmpnn
+  ligandmpnn:
+    profiles:
+      - ligandmpnn
+    build:
+      context: ./backend
+      dockerfile: apps/protein_design/Dockerfile
+    image: proteier-ligandmpnn:latest
+    ports:
+      - "8001:8000"
+    # gpus: all
+    environment:
+      CUDA_VISIBLE_DEVICES: ""
+    volumes:
+      - ./backend/apps/protein_design:/app/apps/protein_design
+      - ./backend/core:/app/core
+    restart: unless-stopped
+
+volumes:
+  frontend_node_modules:
+  redis_data:
+  n8n_data:

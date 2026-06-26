@@ -1,0 +1,1 @@
+../../backend/backend-cursorrules.md
