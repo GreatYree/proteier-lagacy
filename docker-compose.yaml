@@ -7,12 +7,27 @@ services:
       # 호스트에 이미 pull 된 모델(.ollama) 재사용
       - ${USERPROFILE}/.ollama:/root/.ollama
 
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: my-tunnel
+    restart: unless-stopped
+    # distroless 이미지 — /bin/sh 없음. TUNNEL_TOKEN 은 env_file 로 런타임 주입 (루트 .env 불필요)
+    env_file:
+      - path: ./backend/.env
+        required: false
+    command: tunnel --no-autoupdate run
+    depends_on:
+      - n8n
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
+    restart: unless-stopped
     env_file:
       - path: ./backend/.env
         required: false
@@ -21,18 +36,34 @@ services:
       OLLAMA_HOST: http://host.docker.internal:11434
       OLLAMA_EEVE_MODEL: bnksys/eeve:10.8b-korean-instruct-q5_k_m-v1
       OLLAMA_NUM_GPU: "0"
+      # 로컬 DB 3종 (compose hostname — Neon .env 덮어씀)
+      DATABASE_URL: postgresql+asyncpg://proteier:proteier@pgvector:5432/proteier
+      REDIS_URL: redis://redis:6379/0
+      GRAPHDB_URI: bolt://neo4j:7687
+      GRAPHDB_USER: neo4j
+      GRAPHDB_PASSWORD: proteier
+      GRAPHDB_DATABASE: neo4j
       # LigandMPNN GPU 서비스 (profile ligandmpnn 필요)
       LIGAND_MPNN_SERVICE_URL: http://ligandmpnn:8000
       MMSEQS_JOBS_DIR: /app/apps/msa_generation/data/jobs
       MMSEQS_DATABASES_DIR: /app/apps/msa_generation/data/databases
       GEMME_JOBS_DIR: /app/apps/evolution_analysis/data/jobs
       GEMME_QUEUE: gemme:jobs
-      # Docker 내부 → n8n webhook (localhost 사용 금지)
-      N8N_WEBHOOK_URL: http://n8n:5678/webhook/trigger
+      MSA_MMSEQS_STREAM: msa:mmseqs:commands
+      MSA_COLABFOLD_STREAM: msa:colabfold:commands
+      MSA_COMMAND_GROUP: msa-workers
+      # n8n webhook — backend/.env 의 N8N_* (compose environment 가 env_file 보다 우선하므로 여기서 덮어쓰지 않음)
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./backend:/app
+    depends_on:
+      redis:
+        condition: service_started
+      pgvector:
+        condition: service_healthy
+      neo4j:
+        condition: service_started
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
   frontend:
@@ -56,6 +87,36 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    restart: unless-stopped
+
+  pgvector:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: proteier
+      POSTGRES_PASSWORD: proteier
+      POSTGRES_DB: proteier
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+      - ./backend/docker/pgvector/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proteier -d proteier"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:5-community
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/proteier
+    volumes:
+      - neo4j_data:/data
+    restart: unless-stopped
 
   mmseqs-worker:
     build:
@@ -63,7 +124,9 @@ services:
       dockerfile: Dockerfile
     environment:
       REDIS_URL: redis://redis:6379/0
-      MMSEQS_QUEUE: mmseqs:jobs
+      MSA_WORKER_PROVIDER: mmseqs
+      MSA_MMSEQS_STREAM: msa:mmseqs:commands
+      MSA_COMMAND_GROUP: msa-workers
       MMSEQS_JOBS_DIR: /data/jobs
       MMSEQS_DATABASES_DIR: /data/databases
       MSA_FILTER_ENABLED: "1"
@@ -75,6 +138,26 @@ services:
     volumes:
       - ./backend/apps/msa_generation/data/jobs:/data/jobs
       - ./backend/apps/msa_generation/data/databases:/data/databases
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  colabfold-worker:
+    build:
+      context: ./backend/apps/msa_generation
+      dockerfile: adapter/outbound/colabfold/Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      MSA_WORKER_PROVIDER: colabfold
+      MSA_COLABFOLD_STREAM: msa:colabfold:commands
+      MSA_COMMAND_GROUP: msa-workers
+      MMSEQS_JOBS_DIR: /data/jobs
+      MSA_FILTER_ENABLED: "1"
+      COLABFOLD_MSA_API_URL: https://api.colabfold.com
+      COLABFOLD_MSA_MODE: env
+      COLABFOLD_MSA_USER_AGENT: proteier/1.0
+    volumes:
+      - ./backend/apps/msa_generation/data/jobs:/data/jobs
     depends_on:
       - redis
     restart: unless-stopped
@@ -103,19 +186,15 @@ services:
       - path: ./backend/.env
         required: false
     environment:
-      # 브라우저(호스트)용 — n8n UI·Webhook 노드에 표시되는 URL
-      N8N_HOST: localhost
-      N8N_PORT: "5678"
-      N8N_PROTOCOL: http
-      WEBHOOK_URL: http://localhost:5678/
-      N8N_EDITOR_BASE_URL: http://localhost:5678/
-      N8N_SECURE_COOKIE: "false"
+      # n8n 공개 URL·WEBHOOK_URL 등은 backend/.env 만 사용 (compose ${} 는 루트 .env 없으면 localhost 로 고정·env_file 을 덮어씀)
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "false"
       # Docker 내부용 — HTTP Request 노드에서 {{ $env.BACKEND_API_URL }} (localhost 금지)
       BACKEND_API_URL: http://backend:8000/silicon-valley/tools/trigger-automation
       GENERIC_TIMEZONE: Asia/Seoul
       TZ: Asia/Seoul
     volumes:
-      - n8n_data:/home/node/.n8n
+      # 호스트 n8n start 데이터(%USERPROFILE%\.n8n) 그대로 사용
+      - ${USERPROFILE}/.n8n:/home/node/.n8n
     depends_on:
       - backend
     restart: unless-stopped
@@ -141,4 +220,8 @@ services:
 volumes:
   frontend_node_modules:
   redis_data:
-  n8n_data:
+  pgvector_data:
+  neo4j_data:
+  # n8n: bind mount ${USERPROFILE}/.n8n 사용 (named volume 미사용)
+
+

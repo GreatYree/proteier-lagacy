@@ -53,6 +53,7 @@ Cursor 에이전트는 **`.cursorrules`** (본 문서와 동일 inode)를 진입
 | Protein Design | `backend/apps/protein_design/**` | `protein-design-cursorrules.md` |
 | MSA Generation | `backend/apps/msa_generation/**` | `msa-generation-cursorrules.md` |
 | Evolution Analysis | `backend/apps/evolution_analysis/**` | `evolution-analysis-cursorrules.md` |
+| Unified Comms | `backend/apps/unified_comms/**` | `unified-comms-cursorrules.md` |
 | Secom | `backend/apps/secom/**` | 인증·사용자·관리자 |
 | Vault (Obsidian) | `vault/**` | [[vault/cloud.proteier/project-hub]] |
 

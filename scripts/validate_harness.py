@@ -4,6 +4,7 @@ Harness validator — Karpathy-style structural checks for PROTEIER.
 
 1. MD ontology (vault/, backend/apps/*/_docs/): frontmatter type/spoke_id, WikiLinks
 2. Star topology: Spoke→Spoke Python import violations under backend/apps/
+3. API layout: spokes that require `adapter/inbound/api/routers/` must not use `v1/`
 
 Exit 0 = pass, 1 = violations found.
 Usage: python scripts/validate_harness.py [--md-only] [--imports-only]
@@ -23,6 +24,9 @@ BACKEND_APPS = REPO_ROOT / "backend" / "apps"
 VAULT_ROOT = REPO_ROOT / "vault"
 
 HUB_PACKAGE = "star_topology"
+
+# Spokes that must place FastAPI routers under adapter/inbound/api/routers/ (not v1/)
+ROUTERS_LAYOUT_SPOKES: frozenset[str] = frozenset({"star_topology", "unified_comms"})
 
 # backend/apps/* directories treated as Spokes (hub excluded)
 SPOKE_IDS: frozenset[str] = frozenset(
@@ -233,6 +237,41 @@ def _imports_in_file(path: Path) -> list[tuple[int, str]]:
     return found
 
 
+def validate_api_router_layout(report: HarnessReport) -> None:
+    """Spokes in ROUTERS_LAYOUT_SPOKES must not use adapter/inbound/api/v1/."""
+    for spoke_id in sorted(ROUTERS_LAYOUT_SPOKES):
+        api_root = BACKEND_APPS / spoke_id / "adapter" / "inbound" / "api"
+        if not api_root.is_dir():
+            continue
+
+        v1_dir = api_root / "v1"
+        if v1_dir.is_dir():
+            router_files = [
+                path
+                for path in v1_dir.glob("*.py")
+                if path.name != "__init__.py"
+            ]
+            if router_files:
+                report.add(
+                    "api-layout",
+                    v1_dir.relative_to(REPO_ROOT),
+                    (
+                        f"{spoke_id}: use adapter/inbound/api/routers/ "
+                        f"(found v1 routers: {', '.join(p.name for p in router_files)})"
+                    ),
+                )
+
+        registry = api_root / "router_registry.py"
+        if registry.is_file():
+            text = registry.read_text(encoding="utf-8", errors="replace")
+            if ".v1." in text or "api.v1" in text:
+                report.add(
+                    "api-layout",
+                    registry.relative_to(REPO_ROOT),
+                    f"{spoke_id}: router_registry must import from adapter.inbound.api.routers",
+                )
+
+
 def validate_spoke_imports(report: HarnessReport) -> None:
     """AST scan: forbid Spoke package importing another Spoke package."""
     if not BACKEND_APPS.exists():
@@ -278,11 +317,14 @@ def main() -> int:
     report = HarnessReport()
     run_md = not args.imports_only
     run_imports = not args.md_only
+    run_layout = not args.md_only and not args.imports_only
 
     if run_md:
         validate_markdown(report)
     if run_imports:
         validate_spoke_imports(report)
+    if run_layout:
+        validate_api_router_layout(report)
 
     print_report(report)
     return 0 if report.ok else 1
